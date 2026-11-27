@@ -102,6 +102,8 @@
     if (url.protocol !== location.protocol || url.origin !== location.origin) return;
     if (url.pathname === location.pathname && url.hash) return; // in-page anchor
     e.preventDefault();
+    const openDialog = a.closest('dialog[open]');
+    if (openDialog) openDialog.close(); // dialogs sit above the transition overlay
     store.set('qs-nav', '1');
     html.classList.add('is-leaving');
     setTimeout(() => { location.href = url.href; }, 520);
@@ -264,8 +266,18 @@
     let attempted = false;
 
     // Pre-select a service from ?service=slug
-    const pre = new URLSearchParams(location.search).get('service');
+    const params = new URLSearchParams(location.search);
+    const pre = params.get('service');
     if (pre && [...el('service').options].some((o) => o.value === pre)) el('service').value = pre;
+
+    // Show and fill "Project of interest" when arriving from an IEEE project's enquiry link.
+    const projectWrap = $('[data-project-field]', form);
+    const preProject = (params.get('project') || '').trim().slice(0, 300);
+    if (projectWrap && preProject) {
+      projectWrap.hidden = false;
+      el('project').value = preProject; // set as a value, never as HTML
+    }
+    const projectValue = () => (projectWrap && !projectWrap.hidden ? el('project').value.trim() : '');
 
     const rules = {
       name: (v) => (!v ? 'Enter your full name.' : v.length < 2 ? 'Enter your full name.' : ''),
@@ -340,6 +352,7 @@
         `Email: ${el('email').value.trim()}`,
         `Company: ${company || '—'}`,
         `Service / solution: ${serviceLabel()}`,
+        ...(projectValue() ? [`Project of interest: ${projectValue()}`] : []),
         '',
         'Project description:',
         el('message').value.trim(),
@@ -414,6 +427,7 @@
             email: el('email').value.trim(),
             company: el('company').value.trim(),
             service: serviceLabel(),
+            project: projectValue(),
             message: el('message').value.trim(),
             _subject: `Project enquiry: ${serviceLabel()}`,
           }),

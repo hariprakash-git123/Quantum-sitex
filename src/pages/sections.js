@@ -1,10 +1,10 @@
 // About, Services, Projects, Products, Technologies, Industries, Why, Roadmap.
 import { site } from '../config.js';
 import {
-  services, products, techCategories, techMarquee, industries, why, roadmap, projects,
+  services, products, techCategories, techMarquee, industries, why, roadmap, projects, ieeeCatalogue,
 } from '../data/content.js';
 import {
-  join, esc, lines, eyebrow, arrow, textLink, marquee, ctaBlock, sectionHead, pageHero, industryIcon, logo,
+  join, esc, lines, eyebrow, arrow, button, textLink, marquee, ctaBlock, sectionHead, pageHero, industryIcon, logo, countWord,
 } from '../components/ui.js';
 import { processMarquee } from './home.js';
 
@@ -86,18 +86,93 @@ ${ctaBlock({
 `,
 };
 
+// ── IEEE Projects catalogue (lives inside the Services page) ─
+const ieeeCount = ieeeCatalogue.reduce((n, c) => n + c.projects.length, 0);
+const pad = (n) => String(n).padStart(2, '0');
+const ieeeEnquiry = (p) => `contact.html?service=ieee-projects&project=${encodeURIComponent(p.title)}#enquiry`;
+
+const ieeeCard = (cat, p) => `
+<article class="ieee-card" data-reveal>
+  <p class="ieee-card__top"><span class="ieee-card__n">P${pad(p.n)}</span><span class="ieee-card__cat">${cat.name}</span></p>
+  <h4 class="ieee-card__title">${p.title}</h4>
+  <p class="ieee-card__overview">${p.overview}</p>
+  <ul class="chips" aria-label="Main technologies">${join(p.tech, (t) => `<li>${t}</li>`)}</ul>
+  <div class="ieee-card__actions">
+    <button class="tlink" type="button" data-dialog-open="dlg-ieee-${p.n}" aria-haspopup="dialog"><span>View details<span class="sr-only">: project ${p.n}</span></span>${arrow()}</button>
+    <a class="btn btn--ghost btn--sm" href="${ieeeEnquiry(p)}"><span class="btn__label" data-label="Enquire about this project"><span>Enquire about this project</span></span>${arrow()}<span class="sr-only">: ${esc(p.title)}</span></a>
+  </div>
+</article>`;
+
+const ieeeDialog = (cat, p) => `
+<dialog class="pdlg" id="dlg-ieee-${p.n}" aria-labelledby="dlg-ieee-${p.n}-title">
+  <div class="pdlg__inner">
+    <div class="pdlg__head">
+      <p class="proj__meta"><span class="tag tag--outline">P${pad(p.n)} · ${cat.name}</span><span class="tag">Project idea</span></p>
+      <button class="pdlg__close" type="button" data-dialog-close aria-label="Close details">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </button>
+    </div>
+    <h2 class="pdlg__title ieee-dlg__title" id="dlg-ieee-${p.n}-title">${p.title}</h2>
+    <div class="pdlg__grid">
+      <div class="pdlg__about">
+        <h3 class="pdlg__h">Project overview</h3>
+        <p>${p.overview}</p>
+        <h3 class="pdlg__h">Project objective</h3>
+        <p>${p.objective}</p>
+        <h3 class="pdlg__h">Core architecture</h3>
+        <p class="ieee-dlg__arch">${p.architecture}</p>
+      </div>
+      <div class="pdlg__lists">
+        <h3 class="pdlg__h">Technologies involved</h3>
+        <ul class="chips">${join(p.tech, (t) => `<li>${t}</li>`)}</ul>
+        <p class="ieee-dlg__note">This is a project idea, not a completed project. We develop it with you, tailored to your requirements.</p>
+        <a class="btn btn--solid" href="${ieeeEnquiry(p)}"><span class="btn__label" data-label="Enquire about this project"><span>Enquire about this project</span></span>${arrow()}</a>
+      </div>
+    </div>
+  </div>
+</dialog>`;
+
+const ieeeSection = () => `
+<section class="section ieee" id="ieee-projects-catalogue" aria-labelledby="ieee-title">
+  <div class="wrap">
+    ${sectionHead({
+      eyebrowText: 'IEEE Projects catalogue',
+      heading: [`${countWord(ieeeCount)} project ideas.`, 'Built <em>with you.</em>'],
+      id: 'ieee-title',
+      aside: `<p>Advanced project ideas we can develop with college students, across three areas. Pick one as a starting point, or tell us your own requirements.</p>`,
+    })}
+    <div class="ieee-notice" data-reveal>
+      <span class="tag tag--outline">Project ideas</span>
+      <p>These are proposed projects we can build with you. They are not completed or previously delivered projects, and Quantum Sitex is not affiliated with, approved or endorsed by IEEE.</p>
+    </div>
+    <nav class="ieee-index" aria-label="IEEE project categories" data-reveal>
+      ${join(ieeeCatalogue, (c) => `<a href="#ieee-${c.id}"><span>${c.number}</span>${c.name}<em>${c.projects.length}</em></a>`)}
+    </nav>
+    ${join(ieeeCatalogue, (c) => `
+    <div class="ieee-cat" id="ieee-${c.id}">
+      <div class="ieee-cat__head" data-reveal>
+        <span class="ieee-cat__num" aria-hidden="true">${c.number}</span>
+        <h3 class="display ieee-cat__name"><span class="sr-only">Category ${c.number}: </span>${c.name}</h3>
+        <p class="ieee-cat__count">${c.projects.length} project ideas</p>
+      </div>
+      <div class="ieee-grid" data-stagger>${join(c.projects, (p) => ieeeCard(c, p))}</div>
+    </div>`)}
+  </div>
+  ${join(ieeeCatalogue, (c) => join(c.projects, (p) => ieeeDialog(c, p)))}
+</section>`;
+
 // ── Services ─────────────────────────────────────────────────
 export const servicesPage = {
   slug: 'services',
   file: 'services.html',
   title: 'Services',
   description:
-    'Website and web application development, AI development and integration, UI/UX design, automation, cloud & DevOps, APIs, e-commerce, maintenance and data-driven solutions.',
+    'Website and web application development, AI development and integration, UI/UX design, automation, cloud & DevOps, APIs, e-commerce, maintenance, data-driven solutions and IEEE Projects for college students.',
   body: () => `
 ${pageHero({
   eyebrowText: 'Services',
   heading: ['We don’t just', 'build software.', 'We build <em>possibilities.</em>'],
-  intro: 'Ten services, one approach: understand the problem first, then build what solves it. Every engagement can be shaped around your own requirements.',
+  intro: `${countWord(services.length)} services, one approach: understand the problem first, then build what solves it. Every engagement can be shaped around your own requirements.`,
 })}
 
 <section class="section section--tight" aria-label="All services">
@@ -107,6 +182,7 @@ ${pageHero({
       <span><b>Intelligence</b> — AI, automation & data</span>
       <span><b>Design</b> — how it looks and works</span>
       <span><b>Operate</b> — keeping it running</span>
+      <span><b>Academic</b> — projects for college students</span>
     </p>
     <div class="svc-list">
       ${join(services, (s) => `
@@ -115,13 +191,17 @@ ${pageHero({
         <h2 class="svc__name">${s.name}</h2>
         <div class="svc__body">
           <p>${s.summary}</p>
+          ${s.more ? `<p>${s.more}</p>` : ''}
           <ul class="chips" aria-label="Can include">${join(s.includes, (i) => `<li>${i}</li>`)}</ul>
-          ${textLink(`Enquire about ${s.name}`, `contact.html?service=${s.slug}#enquiry`)}
+          ${s.cta ? `<div class="btn-row">${button(s.cta.label, s.cta.href)}${textLink(`Enquire about ${s.name}`, `contact.html?service=${s.slug}#enquiry`)}</div>`
+            : textLink(`Enquire about ${s.name}`, `contact.html?service=${s.slug}#enquiry`)}
         </div>
       </article>`)}
     </div>
   </div>
 </section>
+
+${ieeeSection()}
 
 ${processMarquee('Our process, from idea to growth')}
 

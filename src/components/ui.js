@@ -10,6 +10,11 @@ export const esc = (s = '') =>
 
 export const join = (arr, fn) => arr.map(fn).join('');
 
+// Spelled-out counts for copy such as "Eleven services" (falls back to digits).
+const words = ['Zero', 'One', 'Two', 'Three', 'Four', 'Five', 'Six', 'Seven', 'Eight', 'Nine', 'Ten',
+  'Eleven', 'Twelve', 'Thirteen', 'Fourteen', 'Fifteen', 'Sixteen', 'Seventeen', 'Eighteen', 'Nineteen', 'Twenty'];
+export const countWord = (n) => words[n] || String(n);
+
 // ── Icons ────────────────────────────────────────────────────
 export const arrow = (cls = '') =>
   `<svg class="i-arrow ${cls}" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M5 12h14M13 6l6 6-6 6"/></svg>`;

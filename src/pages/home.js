@@ -1,6 +1,6 @@
 import { site } from '../config.js';
 import { services, products, industries, why, process } from '../data/content.js';
-import { join, lines, eyebrow, button, textLink, marquee, ctaBlock, sectionHead, arrow } from '../components/ui.js';
+import { join, lines, eyebrow, button, textLink, marquee, ctaBlock, sectionHead, arrow, countWord } from '../components/ui.js';
 
 export const processMarquee = (label = 'How an idea becomes a product') =>
   marquee({
@@ -61,7 +61,7 @@ ${processMarquee()}
   <div class="wrap">
     ${sectionHead({
       eyebrowText: 'Services',
-      heading: ['Ten ways to turn', 'an idea into <em>software</em>'],
+      heading: [`${countWord(services.length)} ways to turn`, 'an idea into <em>software</em>'],
       id: 'svc-title',
       aside: `<p>From a first website to AI built into your daily operations. Each service can be scoped to what you actually need.</p>${textLink('All services', 'services.html')}`,
     })}

@@ -74,6 +74,9 @@ ${pageHero({
           ${field({ id: 'company', label: 'Company name', optional: true, autocomplete: 'organization' })}
           ${field({ id: 'service', label: 'Service / solution required', control: serviceSelect })}
         </div>
+        <div class="form__project" hidden data-project-field>
+          ${field({ id: 'project', label: 'Project of interest', optional: true, attrs: 'maxlength="300" autocomplete="off"' })}
+        </div>
         ${field({
           id: 'message',
           label: 'Project description',
